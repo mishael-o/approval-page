@@ -55,6 +55,50 @@ addEventListener('load', async () => {
       check('The answer is correct: ' + host.answer, host.answer === want);
       check('The page shows the sent answers', heading() === 'Your answers are sent' && find('.sent').textContent === want);
     },
+    // OpenChamber loads the page again when the user comes back from a different session.
+    async draft() {
+      const visit = host.visit = (host.visit ?? 0) + 1;
+      const leave = async () => { await wait(20); location.reload(); await new Promise(() => {}); };
+      if (visit === 1) {
+        check('A page that the user only opens is not stored', host.stored.size === 0);
+        for (let i = 0; i < 120; i++) host.stored.set(`2020-01-01T00:00:00.${String(i).padStart(3, '0')}Z old`, '{}');
+        key('1'); await wait(400); key('4'); type('Q2', 'Only on Monday'); key('Enter');
+        click('[data-value="A2|change"]'); type('A2', 'Tell the reader first.'); click('.main');
+        click('[data-act="step"][data-value="5"]'); click('[data-value="effort|medium"]'); click('[data-act="step"][data-value="3"]');
+        await leave();
+      }
+      if (visit === 2) {
+        check('The page opens at the last step: ' + heading(), heading() === 'Damaged book');
+        check('Old drafts are deleted: ' + host.stored.size, host.stored.size === 100);
+        key('ArrowLeft'); check('The change is still there', find('[data-text="A2"]').value === 'Tell the reader first.' && main().startsWith('Approve 2, change 1'));
+        type('A2', 'Tell the reader and the desk.');
+        await leave();
+      }
+      if (visit === 3) {
+        check('A text is stored without a click', find('[data-text="A2"]').value === 'Tell the reader and the desk.');
+        host.session = 'session-2';
+        await leave();
+      }
+      if (visit === 4) {
+        check('A different session starts empty', heading().startsWith('A book is late'));
+        host.session = 'session-1';
+        await leave();
+      }
+      if (visit === 5) {
+        host.show(JSON.stringify({ ...SPEC, action: 'start' })); await wait(20);
+        check('A changed list starts empty', heading().startsWith('A book is late'));
+        host.show(JSON.stringify(SPEC)); await wait(20);
+        for (let i = 0; i < 6 && heading() !== 'Check your answers'; i++) key('Enter');
+        click('.main'); await wait(20);
+        check('The answer contains the stored answers: ' + host.answer, host.answer === 'Approved, except these items:\nA2 change: Tell the reader and the desk.\nQ1: Yes\nQ2: own answer: Only on Monday\neffort: medium');
+        check('The draft is deleted after the answers are sent', [...host.stored.keys()].every(name => name.endsWith('old')));
+        host.noStorage = true; host.answer = null;
+        await leave();
+      }
+      await wait(2100);
+      check('The page shows without a storage', heading().startsWith('A book is late'));
+      key('1'); await wait(400); check('The page works without a storage', heading().startsWith('When must'));
+    },
     async example() {
       key('1'); await wait(400);
       while (heading() !== 'Check your answers') key('Enter');

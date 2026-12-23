@@ -6,15 +6,25 @@ const light = { ...dark, background: '#fff', elevated: '#f4f3f7', foreground: '#
 
 window.host = {
   heights: [],
+  stored: new Map(),
+  session: 'session-1',
   show(spec, answered = null, mode = query.get('theme') || 'dark') {
     const tokens = mode === 'dark' ? dark : light;
     document.body.style.background = tokens.background;
-    document.querySelector('iframe').contentWindow.postMessage({ ...envelope, type: 'ready', payload: { theme: { mode, tokens }, locale: 'en', directory: null, session: null, surface: 'block', connection: { connected: false, account: '' }, settings: {}, item: null, block: { name: 'ApprovalPage', args: { title: 'Test', spec }, answered } } }, '*');
+    document.querySelector('iframe').contentWindow.postMessage({ ...envelope, type: 'ready', payload: { theme: { mode, tokens }, locale: 'en', directory: null, session: { id: host.session, title: 'Test' }, surface: 'block', connection: { connected: false, account: '' }, settings: {}, item: null, block: { name: 'ApprovalPage', args: { title: 'Test', spec }, answered } } }, '*');
   },
 };
 addEventListener('message', ({ data, source }) => {
   if (data?.type === 'hello') host.show(JSON.stringify(SPEC), query.get('case') === 'reload' ? 'Approved as written.\nQ1: Yes' : null);
   if (data?.type === 'resize') host.heights.push(data.payload.height);
+  if (data?.type === 'storage') {
+    if (host.noStorage) return;
+    const { op, key, value } = data.payload;
+    if (op === 'set') host.stored.set(key, JSON.stringify(value));
+    if (op === 'delete') host.stored.delete(key);
+    const result = { get: { found: host.stored.has(key), value: JSON.parse(host.stored.get(key) ?? 'null') }, keys: { keys: [...host.stored.keys()].sort() } }[op];
+    source.postMessage({ ...envelope, type: 'result', id: data.id, ok: true, payload: { storage: true, op, ...result } }, '*');
+  }
   if (data?.type === 'block-answer' && !host.refuse) host.answer = data.payload.text;
   if (data?.type === 'block-answer' || data?.type === 'resize') {
     const result = host.refuse && data.type === 'block-answer' ? { ok: false, error: 'refused', code: 'HOST_REJECTED' } : { ok: true };

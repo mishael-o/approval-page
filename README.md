@@ -2,6 +2,8 @@
 
 This is an extension for [OpenChamber](https://openchamber.dev). It shows a list of planned items step by step in the chat. The user approves, declines, or changes each item, and the agent gets the answer.
 
+You can open a different session and come back. The page keeps your answers until you send them.
+
 The extension has two parts:
 
 - The component `ApprovalPage` draws the page. Its source is in `src/` and `block/`.

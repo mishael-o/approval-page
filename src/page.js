@@ -20,7 +20,7 @@ const pressed = value => `aria-pressed="${Boolean(value)}"`;
 const plural = count => `${count} change${count === 1 ? '' : 's'}`;
 const firstUpper = text => text[0].toUpperCase() + text.slice(1);
 
-export const createPage = (root, send) => {
+export const createPage = (root, { send, openDraft, saveDraft, removeDraft }) => {
   let shown;        // The spec that is on the page, as text.
   let title;
   let spec;
@@ -32,6 +32,7 @@ export const createPage = (root, send) => {
   let invalid;      // The id of an entry that needs a text.
   let focus;        // The element that gets the focus after the next draw.
   let timer;
+  let isSent = false;
 
   const isChanged = item => Boolean(decisions[item.id].choice);
   const changes = () => spec.items.filter(isChanged);
@@ -120,8 +121,10 @@ export const createPage = (root, send) => {
     return button(style, 'step', i, '<i></i>', `aria-label="${escape(label)}" title="${escape(label)}" ${i === step ? 'aria-current="step"' : ''}`);
   }).join('');
 
+  const save = () => saveDraft({ decisions, chosen, seen: [...seen], step });
+
   // `from` is the direction of the movement: less than 0 is back, more than 0 is forward, and 0 is no movement.
-  const draw = (from = 0) => {
+  const render = (from = 0) => {
     const active = document.activeElement;
     if (!focus && active?.dataset.act && active.matches(':focus-visible')) {
       focus = `[data-act="${active.dataset.act}"][data-value="${CSS.escape(active.dataset.value)}"]`;
@@ -136,8 +139,14 @@ export const createPage = (root, send) => {
     element?.setSelectionRange?.(element.value.length, element.value.length);
   };
 
+  const draw = from => {
+    save();
+    render(from);
+  };
+
   const showSent = text => {
     clearTimeout(timer);
+    isSent = true;
     steps = null;
     root.innerHTML = `<h2 tabindex="-1">Your answers are sent</h2><p class="sent quiet">${escape(text)}</p>`;
   };
@@ -198,6 +207,7 @@ export const createPage = (root, send) => {
       main.disabled = true;
       try {
         await send(text);
+        removeDraft();
         showSent(text);
       } catch (error) {
         main.disabled = false;
@@ -216,6 +226,7 @@ export const createPage = (root, send) => {
     const id = event.target.dataset.text;
     if (!id) return;
     decisions[id].text = event.target.value.trim();
+    save();
     if (invalid !== id) return;
     invalid = null;
     event.target.removeAttribute('aria-invalid');
@@ -243,26 +254,31 @@ export const createPage = (root, send) => {
   });
 
   return {
-    show(name, json, answered) {
+    async show(name, json, answered) {
       if (answered) return showSent(answered);
       // The app sends the same spec again, for example after a theme change. Keep the answers of the user.
       if (json === shown) return;
       shown = json;
       title = name;
+      steps = null;
+      root.innerHTML = '';
       try { spec = readSpec(json); } catch (error) { return showProblem(error.message); }
+      const draft = await openDraft(json);
+      // The user or the agent can change the page during the wait.
+      if (isSent || json !== shown) return;
       steps = [
         ...spec.questions.map(question => ({ question })),
         ...spec.groups,
         ...(spec.excluded.length ? [{ name: 'Not included', why: 'The agent will not do these items.', items: spec.excluded, isExcluded: true }] : []),
         { name: 'Check your answers' },
       ];
-      decisions = Object.fromEntries([...spec.questions, ...spec.items].map(entry => [entry.id, { choice: null, text: '' }]));
-      chosen = Object.fromEntries(spec.settings.map(setting => [setting.id, setting.value]));
-      seen = new Set();
-      step = 0;
+      decisions = Object.fromEntries([...spec.questions, ...spec.items].map(entry => [entry.id, draft?.decisions[entry.id] ?? { choice: null, text: '' }]));
+      chosen = Object.fromEntries(spec.settings.map(setting => [setting.id, draft?.chosen[setting.id] ?? setting.value]));
+      seen = new Set(draft?.seen);
+      step = draft?.step ?? 0;
       invalid = null;
       focus = null;
-      draw();
+      render();
     },
   };
 };

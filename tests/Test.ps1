@@ -43,6 +43,7 @@ try {
     $long = '{groups:[{name:"Group A",items:[1,2,3].map(n=>({id:"A"+n,text:"One item."}))},{name:"Group B",items:[1,2].map(n=>({id:"B"+n,text:"One item."}))}]}'
     $cases = @(
         @{ name = 'full'; data = $data }
+        @{ name = 'draft'; data = $data }
         @{ name = 'example'; data = $example }
         @{ name = 'phone'; data = $data }
         @{ name = 'questions'; data = '{questions:[{id:"Q1",text:"Which color?",options:[{label:"Blue"},{label:"Red"}]}]}' }
