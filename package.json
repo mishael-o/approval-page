@@ -1,6 +1,6 @@
 {
   "name": "approval-page",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Shows a list of planned items step by step, so that the user can approve, decline, or change each item",
   "private": true,
   "type": "module",

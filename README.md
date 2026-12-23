@@ -1,6 +1,6 @@
 # Approval page
 
-This is a private OpenChamber extension. It shows a list of planned items step by step in the chat. The user approves, declines, or changes each item, and the agent gets the answer.
+This is an extension for [OpenChamber](https://openchamber.dev). It shows a list of planned items step by step in the chat. The user approves, declines, or changes each item, and the agent gets the answer.
 
 The extension has two parts:
 
@@ -9,7 +9,7 @@ The extension has two parts:
 
 ## Install
 
-You need OpenChamber 2.11.2 or later. This repository is private, so Git on the computer must have access to it. The script that changes the effort of the session also needs PowerShell 7 and the command `opencode`. The page works without them.
+You need OpenChamber 2.11.2 or later. The script that changes the effort of the session also needs Node.js and the command `opencode`. The page works without them.
 
 1. Open Settings, and then Extensions.
 2. Add the address `https://github.com/mishael-o/approval-page.git`, or a folder with a copy of this repository.

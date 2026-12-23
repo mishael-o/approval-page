@@ -1,6 +1,6 @@
 ---
 name: approval-page
-description: "Show a list of planned items to the user on a step-by-step page, or as text if a page is not possible. The user answers questions, and approves, declines, or changes each item. WHEN: \"ask for approval\", \"approve the behavior list\", \"let me approve each item\", before work that needs approval of three or more items."
+description: "Show a list of planned items to the user on a step-by-step page, or as text if a page is not possible. The user answers questions, and approves, declines, or changes each item. WHEN: 'ask for approval', 'approve the behavior list', 'let me approve each item', before work that needs approval of three or more items."
 ---
 
 # Approval page
@@ -70,7 +70,7 @@ The app adds `- ApprovalPage:` before the answer.
 - If an own answer is a question, answer it, and ask again for this decision only. Do not start work that depends on it.
 - If a change or an answer makes an item unclear, or if it conflicts with a different item, ask about this item only. Do not show the full page again.
 - If the answer is `The page cannot show the list` and a reason, use "Text list".
-- If there is a setting `effort`, use `pwsh scripts/set-effort.ps1 -Effort <value>` before you continue. The script is in the folder of this skill. It changes the effort of this session from the next model call. If it fails, tell the user, and continue with the current effort.
+- If there is a setting `effort`, use `node <folder of this skill>/scripts/set-effort.mjs <value>` before you continue. It changes the effort of this session from the next model call. If it fails, tell the user, and continue with the current effort.
 
 ## Text list
 
