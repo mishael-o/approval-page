@@ -1,0 +1,31 @@
+{
+  "name": "approval-page",
+  "version": "1.0.0",
+  "description": "Shows a list of planned items step by step, so that the user can approve, decline, or change each item",
+  "private": true,
+  "type": "module",
+  "openchamber": {
+    "apiVersion": 1,
+    "engines": { "openchamber": ">=2.11.2" },
+    "id": "approval-page",
+    "name": "Approval page",
+    "icon": "checkbox-circle",
+    "contributes": {
+      "skills": "skills",
+      "blocks": [
+        {
+          "name": "ApprovalPage",
+          "description": "Only for the approval-page skill: approve a list of planned items. Load that skill for the form of spec.",
+          "args": ["title", "spec"],
+          "jsonArgs": ["spec"],
+          "entry": "block/index.html",
+          "height": 460,
+          "answers": true
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "@openchamber/sdk": "2.11.2"
+  }
+}
