@@ -25,3 +25,7 @@ You need Windows, Node.js, PowerShell 7, and Microsoft Edge.
 2. If the behavior changes, change `tests/checks.js` too.
 3. Run `scripts/Build.ps1`. It builds the page and tests it.
 4. Increase `version` in `package.json`, and commit all files, also `block/main.js`. OpenChamber does not build the page during an install.
+
+## License
+
+[MIT](LICENSE). The built page also contains the OpenChamber SDK, which has its own [MIT license](block/LICENSE-openchamber-sdk.txt).
